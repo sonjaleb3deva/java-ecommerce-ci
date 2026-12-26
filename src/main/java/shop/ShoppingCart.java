@@ -6,6 +6,12 @@ import java.util.List;
 import java.util.Map;
 
 public class ShoppingCart {
+    private static final Map<String, Integer> PROMO_CODES = Map.of(
+            "WELCOME10", 10,
+            "SALE25", 25,
+            "HALF50", 50
+    );
+
     private final Map<String, Product> catalog = new HashMap<>();
     private final Map<String, Integer> items = new HashMap<>();
 
@@ -51,11 +57,22 @@ public class ShoppingCart {
         removeItem(productId, null);
     }
 
-    public double getTotal() {
+    public double getTotal(String promoCode) {
         double total = 0.0;
         for (Map.Entry<String, Integer> entry : items.entrySet()) {
             total += catalog.get(entry.getKey()).getPrice() * entry.getValue();
         }
+        if (promoCode != null) {
+            if (!PROMO_CODES.containsKey(promoCode)){
+                throw new IllegalArgumentException("Недействиетльный промокод");
+            }
+            int discount = PROMO_CODES.get(promoCode);
+            total = total * (100 - discount) / 100.0;
+        }
         return Math.round(total * 100.0) / 100.0;
+    }
+
+    public double getTotal() {
+        return getTotal(null);
     }
 }

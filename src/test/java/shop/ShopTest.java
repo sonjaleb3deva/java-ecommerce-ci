@@ -60,11 +60,16 @@ class ShopTest {
     }
 
     @Test
-    void testGetTotal() {
+    void testGetTotalAndPromoCodes() {
         assertEquals(0.0, cart.getTotal());
 
         cart.addItem("prod_1", 1);
         cart.addItem("prod_2", 2);
         assertEquals(35000.0, cart.getTotal());
+
+        assertEquals(31500.0, cart.getTotal("WELCOME10"));
+        assertEquals(17500.0, cart.getTotal("HALF50"));
+        assertThrows(IllegalArgumentException.class, () -> cart.getTotal("FAKE"));
     }
+
 }
